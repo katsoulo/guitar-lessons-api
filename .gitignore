@@ -1,0 +1,16 @@
+# Εικονικό περιβάλλον Python
+venv/
+env/
+ENV/
+
+# compiled python αρχεία
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Βάσεις δεδομένων SQLite
+*.db
+*.sqlite3
+
+# Ευαίσθητα αρχεία διαμόρφωσης ή περιβάλλοντος
+.env
