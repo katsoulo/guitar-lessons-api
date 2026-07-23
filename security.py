@@ -61,3 +61,14 @@ def get_current_user(
     if user is None:
         raise credentials_exception
     return user
+
+#Επιτρέπει πρόσβασ μονο σε ADMIN.Επιστέφει error 403 Forbidden αν ειναι student.
+def get_current_admin_user(
+        current_user: models.User = Depends(get_current_user)
+) -> models.User:
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code = status.HTTP_403_FORBIDDEN,
+            detail = "Απαιτείται ρόλος admin!"
+        )
+    return current_user

@@ -39,11 +39,13 @@ class LessonResponse(LessonCreate):
 
 #Schemas για χηστες και AUTH
 class UserCreate(BaseModel):
+    username: str
     email: str
     password: str
 
 class UserResponse(BaseModel):
     id: int
+    username: str
     email: str
     role: str
 
