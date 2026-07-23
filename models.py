@@ -1,6 +1,7 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
 from database import Base
+from datetime import datetime
 
 #Πίνακας καθηγητών
 class Instructor(Base):
@@ -26,6 +27,7 @@ class Lesson(Base):
     difficulty = Column(String, nullable = False) #Begginer, Intermediate, Advanced
     duration_minutes = Column( Integer, nullable = True)
     video_url = Column(String, nullable = True)
+    enrollments = relationship("Enrollment", back_populates = "lesson")
 
     #Foreign Key Σύνδεση με τον ίνακα των instructor
     instructor_id = Column( Integer, ForeignKey("instructors.id"), nullable = True)
@@ -42,3 +44,16 @@ class User(Base):
     email = Column( String, unique = True, index = True, nullable = False)
     hashed_password = Column (String, nullable = False)
     role = Column(String, default = "student")  #student ή admin
+    enrollments = relationship("Enrollment", back_populates = "user")
+
+    class Enrollment(Base):
+        __tablename__ = "enrollments"
+
+        id = Column(Integer, primary_key = True, index = True )
+        user_id = Column(Integer, ForeignKey("users.id"), nullable = False)
+        lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable = False)
+        enrolled_at = Column (DateTime, default = datetime.utcnow)
+
+        #Σχεσεις
+        user = relationship("User", back_populates = "enrollments")
+        lesson = relationship("Lesson", back_populates = "enrollments")

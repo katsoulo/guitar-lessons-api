@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional
+from datetime import datetime
 
 #Schemas για καθηγητες
 class InstructorCreate(BaseModel):
@@ -42,6 +43,7 @@ class UserCreate(BaseModel):
     username: str
     email: str
     password: str
+    role: str = "student"
 
 class UserResponse(BaseModel):
     id: int
@@ -58,3 +60,20 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     email: Optional[str] = None
+
+#Enrollment schemas
+
+#schema για αίτηση εγγραφης(Request) σε μαθημα
+class EnrollmentCreate(BaseModel):
+    lesson_id: int
+
+#Schema για επιστροφη πληροφοριών εγγραφής
+class EnrollmentResponse(BaseModel):
+    id: int
+    user_id: int
+    lesson_id: int
+    enrolled_at: datetime
+    lesson: LessonResponse #Επιστρεφει τις λεπτομεριες του μαθηματος
+
+class Config:
+    from_attributes = True

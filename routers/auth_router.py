@@ -14,36 +14,13 @@ router = APIRouter(
     tags = ["Authentications"] 
 )
 
+#Εγγραφή χρηστη
 @router.post("/register", response_model=schemas.UserResponse, summary="Εγγραφή νέου χρήστη")
 def register_user(user_data: schemas.UserCreate, db: Session = Depends(get_db)):
-    #Eλεγχος αν υπάρχει ήδη το email
-    existing_user = db.query(models.User).filter(models.User.email == user_data.email).first()
-    if existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Το email χρησιμοποιείται ήδη."
-        )
+    return auth_service.register_user(user_data, db)
 
-    #Ελεγχος αν υπάρχχει το username
-    existing_username = db.query(models.User).filter(models.User.username == user_data.username).first()
-    if existing_username:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Το username χρησιμοποιείται ήδη."
-        )
-    
-    #Κρυπτογράφηση κωδικού & δημιουργία χρήστη με username
-    hashed_pwd = security.hash_password(user_data.password)
-    new_user = models.User(username = user_data.username, email = user_data.email, hashed_password=hashed_pwd)
-    
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
-    return new_user
 
-def get_user_profile( current_user: models.User):
-    return current_user
-
+#Login χρήστη
 @router.post("/login", response_model=schemas.Token, summary="Σύνδεση χρήστη (Login)")
 def login_user(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     # Αναζήτηση χρήστη βάσει email (το OAuth2Form χρησιμοποιεί το πεδίο username)

@@ -6,7 +6,6 @@ import models
 import schemas
 
 #Λήψη όλων των μαθημάτων με φίλτρα αναζητησης
-
 def get_all_lessons(
     db: Session,          
     difficulty: Optional[str] = None,
@@ -27,12 +26,10 @@ def get_all_lessons(
             (models.Lesson.description.ilike(f"%{search}%"))
             )
     
-        return query.offset(skip).limit(limit).all()
-
-
+    return query.offset(skip).limit(limit).all()
 
 #Ληψη συγκεκριμένου μαθήματος βαση id
-def get_lesson_by_id(lesson_id: int, db: Session ):
+def get_lesson_by_id( db: Session, lesson_id: int ):
 
     #Aναζήτηση μαθήματος στη ΒΔ
     lesson = db.query(models.Lesson).filter(models.Lesson.id == lesson_id).first()
@@ -46,7 +43,7 @@ def get_lesson_by_id(lesson_id: int, db: Session ):
 
 
 #Προσθήκη νέου μαθήματος
-def create_lesson(lesson: schemas.LessonCreate, db: Session):
+def create_lesson(db: Session, lesson: schemas.LessonCreate):
 
     #Ελεγχος αν δώθηκε ID καθηγητη και αν υπαρχει στην βάση
     if lesson.instructor_id:
@@ -72,11 +69,11 @@ def create_lesson(lesson: schemas.LessonCreate, db: Session):
 
 
 #Ενημέρωση υπαρχοντος μαθήματος
-def update_lesson(lesson_id: int, updated_lesson: schemas.LessonCreate, db: Session):
+def update_lesson( db: Session, lesson_id: int, updated_lesson: schemas.LessonCreate):
     db_lesson = get_lesson_by_id(db, lesson_id)
 
     if updated_lesson.instructor_id:
-        instructor = db_lesson = db.query(models.Lesson).filter(models.Lesson.id == lesson_id).first()
+        instructor = db.query(models.Instructor).filter(models.Instructor.id == updated_lesson.instructor_id).first()
         if not instructor:
             raise HTTPException(status_code=404, detail="Ο καθηγητής δεν βρέθηκε!")
 

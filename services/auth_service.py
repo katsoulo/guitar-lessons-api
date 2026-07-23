@@ -23,13 +23,13 @@ def register_user(user_data: schemas.UserCreate, db: Session ):
         )
 
     #Κρυπτογράφηση κωδικού & δημιουργία χρήστη με username
-        hashed_pwd = security.hash_password(user_data.password)
-        new_user = models.User(username = user_data.username, email = user_data.email, hashed_password=hashed_pwd)
+    hashed_pwd = security.hash_password(user_data.password)
+    new_user = models.User(username = user_data.username, email = user_data.email, hashed_password=hashed_pwd, role = user_data.role)
         
-        db.add(new_user)
-        db.commit()
-        db.refresh(new_user)
-        return new_user
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
     
     
 #Επιστρέφειε τα στοιχει του συνδεμενου χρήστη
