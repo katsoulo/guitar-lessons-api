@@ -23,7 +23,7 @@ def get_all_instructors( db: Session = Depends(get_db)):
     return instructor_service.get_all_instructors(db)
 
 #Ληψη καθηγητη μεσω ID
-@router.get("{/instructor_id}", response_model= schemas.InstructorResponse, summary = "Ληψη καθηγητη μεσω ID")
+@router.get("/{instructor_id}", response_model= schemas.InstructorResponse, summary = "Ληψη καθηγητη μεσω ID")
 def get_instructor_by_id( instructor_id: int,db: Session = Depends(get_db)):
     return instructor_service.get_instructor_by_id(db, instructor_id)
 

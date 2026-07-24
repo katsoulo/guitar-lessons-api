@@ -27,7 +27,8 @@ class Lesson(Base):
     difficulty = Column(String, nullable = False) #Begginer, Intermediate, Advanced
     duration_minutes = Column( Integer, nullable = True)
     video_url = Column(String, nullable = True)
-    enrollments = relationship("Enrollment", back_populates = "lesson")
+    #CASCADE:Αν διαγραφει το μαθημα,διαγράφονται και ολα τα enrollments του
+    enrollments = relationship("Enrollment", back_populates = "lesson", cascade = "all, delete-orphan")
 
     #Foreign Key Σύνδεση με τον ίνακα των instructor
     instructor_id = Column( Integer, ForeignKey("instructors.id"), nullable = True)
@@ -44,16 +45,17 @@ class User(Base):
     email = Column( String, unique = True, index = True, nullable = False)
     hashed_password = Column (String, nullable = False)
     role = Column(String, default = "student")  #student ή admin
-    enrollments = relationship("Enrollment", back_populates = "user")
 
-    class Enrollment(Base):
-        __tablename__ = "enrollments"
+    enrollments = relationship("Enrollment", back_populates = "user", cascade = "all, delete-orphan") #cascade:Αν διαγραφει ο χρηστης διαγραφονταιι και οι εγγραφες του.
 
-        id = Column(Integer, primary_key = True, index = True )
-        user_id = Column(Integer, ForeignKey("users.id"), nullable = False)
-        lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable = False)
-        enrolled_at = Column (DateTime, default = datetime.utcnow)
+class Enrollment(Base):
+    __tablename__ = "enrollments"
 
-        #Σχεσεις
-        user = relationship("User", back_populates = "enrollments")
-        lesson = relationship("Lesson", back_populates = "enrollments")
+    id = Column(Integer, primary_key = True, index = True )
+    user_id = Column(Integer, ForeignKey("users.id", ondelete = "CASCADE"), nullable = False)
+    lesson_id = Column(Integer, ForeignKey("lessons.id"), nullable = False)
+    enrolled_at = Column (DateTime, default = datetime.utcnow)
+
+    #Σχεσεις
+    user = relationship("User", back_populates = "enrollments")
+    lesson = relationship("Lesson", back_populates = "enrollments")

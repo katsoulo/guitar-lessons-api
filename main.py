@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 import models
 from database import engine
 from routers import auth_router, instructors_router, lessons_router, enrollment_router
@@ -7,6 +8,20 @@ from routers import auth_router, instructors_router, lessons_router, enrollment_
 models.Base.metadata.create_all( bind = engine)
 
 app = FastAPI( title = "Guitar Academy API")
+
+origins = [
+    "http://localhost",
+    "http://localhost:3000",  # Συνήθως React / Next.js
+    "http://localhost:5173", 
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins = origins,
+    allow_credentials = True,
+    allow_methods = ["*"],
+    allow_headers = ["*"],
+)
 
 #Σύνδεση των router
 app.include_router(lessons_router.router)

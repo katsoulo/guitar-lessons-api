@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from typing import Optional
 from datetime import datetime
 
@@ -13,12 +13,11 @@ class InstructorCreate(BaseModel):
 class InstructorResponse(InstructorCreate):
     id: int
 
-    class Config:
-        #Επιτρέπει στην Pydantic να μετατρέπει αυτόματα τα αντικείμενα
-        #του SQLAlchemy ORM σε JSON responses
-        from_attributes = True
+    model_config = ConfigDict(from_attributes = True)
 
 #Schemass για μαθήματα
+
+#ΔΗμιουργια μαθηματος
 class LessonCreate(BaseModel):
     title: str
     description: str
@@ -32,13 +31,13 @@ class LessonResponse(LessonCreate):
     #Επιστρεφει πληρη στοιχεια καθηγητη
     instructor: Optional[InstructorResponse] = None
 
-    class Config:
-        #Επιτρέπει τη χρήση SQLAlchemy μοντέλων απευθείας στα FastAPI responses
-        from_attributes = True
+    model_config = ConfigDict( from_attributes = True)
 
 
 
 #Schemas για χηστες και AUTH
+
+#Εγγραφη χρήστη
 class UserCreate(BaseModel):
     username: str
     email: str
@@ -51,9 +50,9 @@ class UserResponse(BaseModel):
     email: str
     role: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict( from_attributes = True)
 
+#Schemas για JWT tokens
 class Token(BaseModel):
     access_token: str
     token_type: str
@@ -61,7 +60,7 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     email: Optional[str] = None
 
-#Enrollment schemas
+#Enrollment schemas(εγγραφων)
 
 #schema για αίτηση εγγραφης(Request) σε μαθημα
 class EnrollmentCreate(BaseModel):
@@ -73,7 +72,6 @@ class EnrollmentResponse(BaseModel):
     user_id: int
     lesson_id: int
     enrolled_at: datetime
-    lesson: LessonResponse #Επιστρεφει τις λεπτομεριες του μαθηματος
+    lesson: Optional[LessonResponse] = None #Επιστρεφει τις λεπτομεριες του μαθηματος
 
-class Config:
-    from_attributes = True
+    model_config = ConfigDict(from_attributes = True)

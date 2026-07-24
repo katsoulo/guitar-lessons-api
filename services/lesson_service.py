@@ -91,7 +91,7 @@ def update_lesson( db: Session, lesson_id: int, updated_lesson: schemas.LessonCr
 
 
 #Διαγραφή μαθήματος
-def delete_lesson(lesson_id: int, db: Session):
+def delete_lesson( db: Session, lesson_id: int):
 
     db_lesson = get_lesson_by_id(db, lesson_id)
 

@@ -1,11 +1,9 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
-
-#Δημιουργία της SQLite βάσης στο αρχείο sql_app.db
-SQLALCHEMY_DATABASE_URL = "sqlite:///./guitar_academy.db"
+from config import settings
 
 engine = create_engine(
-    SQLALCHEMY_DATABASE_URL,connect_args={"check_same_thread": False}
+    settings.DATABASE_URL,connect_args={"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {}
 )
 
 SessionLocal = sessionmaker( autocommit = False, autoflush = False, bind = engine )

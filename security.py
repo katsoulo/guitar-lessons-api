@@ -1,9 +1,10 @@
 from passlib.context import CryptContext
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta,timezone
 from jose import jwt, JWTError
 from fastapi import Depends,HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
+from config import settings
 
 import database
 import models
@@ -12,10 +13,6 @@ import schemas
 #Ρυθμισεις για το Hashing των κωδικών
 pwd_context = CryptContext(schemes = ["bcrypt"], deprecated = "auto")
 
-#Μυστικό κλειδί για JWT Token
-SECRET_KEY = "super_secret_guitar_academy_key_change_me!"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
 oauth2_scheme = OAuth2PasswordBearer( tokenUrl="auth/login")
 
@@ -30,9 +27,9 @@ def verify_password(plain_password: str, hased_password: str) -> bool:
 def create_access_token( data: dict) -> str:
     #Δημιουργεί ενα JWT TOKEN με χρονο λήξης
     to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta( minutes = ACCESS_TOKEN_EXPIRE_MINUTES)
+    expire = datetime.now(timezone.utc) + timedelta( minutes = settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm = ALGORITHM)
+    return jwt.encode(to_encode, settings.SECRET_KEY, algorithm = settings.ALGORITHM)
 
 #Επαληθευση Χρηστη
 def get_current_user(
@@ -47,7 +44,7 @@ def get_current_user(
 
     try:
         #Αποκρυπτογράφηση του token
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         email: str = payload.get("sub")
         if email is None:
             raise credentials_exception

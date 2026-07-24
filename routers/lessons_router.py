@@ -1,5 +1,5 @@
-from typing import Optional
-from fastapi import APIRouter, Depends, status
+from typing import Optional, List
+from fastapi import APIRouter, Depends, status, Query, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
 from security import get_current_admin_user
@@ -19,21 +19,30 @@ router = APIRouter(
 #ΠΡΟΣΒΑΣΙΜΑ ΣΕ ΟΛΟΥΣ
 
 #Λήψη και αναζήτηση μαθημάτων 
-@router.get("/", response_model=list[schemas.LessonResponse], summary="Λήψη και αναζήτηση μαθημάτων")
+@router.get("/", response_model=List[schemas.LessonResponse], summary="Λήψη και αναζήτηση μαθημάτων")
 def get_all_lessons(
-    difficulty: Optional[str] = None,
-    search: Optional[str] = None,
-    skip: int = 0,
-    limit: int = 10,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    #Pagination
+    skip: int = Query( 0, ge=0, description = "Αριθμός εγγραφών για προσπεραση"),
+    limit: int = Query(10, ge=1, le=100, description = "Μεγιστος αριθμός εγγραφών ανα σελίδα"),
+    #Filtering
+    search : Optional[str] = Query( None, description = "Αναζήτηση στον τίτλο ή την περιγραφή"),
+    difficulty: Optional[str] = Query( None, description = "Φιλτράρισμα βαση δυσκολίας(Beginner,Intermediaate,Advanced)"),
 ):
-    return lesson_service.get_all_lessons(
-        db = db,
-        difficulty = difficulty,
-        search = search,
-        skip = skip,
-        limit = limit  
-    ) 
+    query = db.query(models.Lesson)
+
+    #Φιλτραρισμα βαση δυσκολίας
+    if difficulty:
+        query = query.filter(models.Lesson.difficulty.ilike(f"%{difficulty}%"))
+
+    #Φιλτραρισμα βαση αναζήτησης στον τίτλο η την περιγραφή
+    if search:
+        query = query.filter((models.Lesson.title.ilike(f"%{search}%")) | (models.Lesson.description.ilike(f"%{search}%")))
+
+    #Εφαρμογη και εκτελεση Pagination(offset,limit) 
+    lessons = query.offset(skip).limit(limit).all()
+
+    return lessons
 
 
 #Ληψη συγκεκριμένου μαθήματος βαση id
