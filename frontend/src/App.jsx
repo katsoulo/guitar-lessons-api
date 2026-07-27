@@ -1,29 +1,45 @@
 import React from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import NavBar from "./components/Navbar";
 import Login from "./pages/Login";
-import { useAuth } from "./context/AuthContext";
+import Home from "./pages/Home";
+import Lessons  from "./pages/Lessons";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
-  const { isAuthenticated, logout } =useAuth();
-
-  if (isAuthenticated){
-
-    return (
-     <div className = "min-h-screen bg-slate-900 text-white flex flex-col items-center justify-center p-4">
-        <h1 className = "text-3xl font-bold text-amber-400 mb-4">
-          Καλως ήρθες στην Εφαρμογή!
-        </h1>
-        <p className = "text-slate-300 text-lg mb-6">
-         Είσαι συνδεμένος επιτυχώς.
-        </p>
-        <button
-          onClick = {logout}
-          className = "bg-red-500 hover:bg-amber-600 text-white font-bold py-2 px-6 rounded-lg transition duration-200 cursor-pointer"
-          >
-           Αποσύνδεση (Logout)
-        </button>
+  return (
+    <BrowserRouter>
+      <div className = "min-h-screen bg-slate-900 text-white flex flex-col">
+         <NavBar />
+         <div className = "flex-1">
+            <Routes>
+              <Route path = "/login" element = {<Login />} />
+            
+              <Route
+               path ="/"
+               element = {
+                <ProtectedRoute>
+                  <Home />
+                </ProtectedRoute>
+               }
+              />
+              {/* Σελίδα Μαθημάτων (Προστέθηκε!) */}
+            <Route
+              path="/lessons"
+              element={
+                <ProtectedRoute>
+                  <Lessons />
+                </ProtectedRoute>
+              }
+            />
+             {/* Ανακατεύθυνση στην Αρχική για οποιοδήποτε άγνωστο URL */}
+             <Route path = "*" element = {<Navigate to = "/" replace />} />
+            </Routes>
+          </div>
       </div>
-    );
-  }
-  return <Login />;
-}  
+    </BrowserRouter>
+  );
+}
+
 export default App;
+         
