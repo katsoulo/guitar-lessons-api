@@ -1,5 +1,7 @@
 import React, {useState} from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { authService } from "../services/authService";
 
 export default function Login() {
     const [email, setEmail] = useState('');
@@ -7,6 +9,7 @@ export default function Login() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
+    const navigate = useNavigate();
     const {login} = useAuth();
 
     const handleSubmit = async (e) => {
@@ -15,29 +18,12 @@ export default function Login() {
         setLoading(true);
 
         try {
-            //Το FastAPI OAuth2 endpoint περιμένει Form Data
-            const formData = new URLSearchParams();
-            formData.append('username',email); //Το OAuth2 του FastAPI θέλει το πεδίο username
-            formData.append('password',password);
-
-            //Κληση στο backend me to native Fetch
-            const response = await fetch('http://127.0.0.1:8000/auth/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: formData,
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.detail || 'Aποτυχία σύνδεσης');
-            }
+            const data = await authService.login(email, password);
 
             //Αποθηκεύει το access_token στο AuthCoontext
-            login(data.access_token);
-            alert('EΠΙΤΥΧΗΣ ΣΥΝΔΕΣΗ!');
+            login(data.access_token);        
+            //Aνακατεύθυνση στην Αρχική σελίδα
+            navigate('/');
         } catch(err) {
             setError(err.message);
         } finally {
@@ -52,7 +38,7 @@ export default function Login() {
                     Guitar App Login
                 </h2>
                 {error && (
-                    <div className = "bg-red-500/10 border-red-500 text-red-400 p-4 rounded-lg mb-4 text-sm">
+                    <div className = "bg-red-500/10 border border-red-500 text-red-400 p-4 rounded-lg mb-4 text-sm">
                         {error}
                     </div>
                 )}
