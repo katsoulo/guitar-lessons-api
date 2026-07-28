@@ -2,6 +2,7 @@ import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import NavBar from "./components/Navbar";
 import Login from "./pages/Login";
+import Register from "./pages/Register";  
 import Home from "./pages/Home";
 import Lessons  from "./pages/Lessons";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -14,6 +15,7 @@ function App() {
          <div className = "flex-1">
             <Routes>
               <Route path = "/login" element = {<Login />} />
+              <Route path = "/register" element = {<Register/>} />
             
               <Route
                path ="/"

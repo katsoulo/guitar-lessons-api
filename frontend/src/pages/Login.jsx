@@ -1,7 +1,8 @@
 import React, {useState} from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { authService } from "../services/authService";
+
 
 export default function Login() {
     const [email, setEmail] = useState('');
@@ -76,6 +77,12 @@ export default function Login() {
                         {loading ? 'Συνδεση...' : 'Συνδεση'}
                     </button>
                 </form>
+            <p className ="text-slate-400 text-sm text-crnter mt-6">
+                Δεν έχετε λογαριασμό?{""}
+                <Link to = "/register" className ="text-amber-400 hover:unerline font-medium">
+                    Eγγραφή
+                </Link>
+            </p>
             </div>
         </div>    
     );

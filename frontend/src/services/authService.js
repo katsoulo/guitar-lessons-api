@@ -23,6 +23,24 @@ export const authService = {
         return data;
     },
 
+    //Εγγραφη νεου χρηστη
+    register: async (userData) => {
+        const response = await fetch('http://127.0.0.1:8000/auth/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': "application/json",
+            },
+            body: JSON.stringify(userData),
+        });
+        
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(data.detail || 'Aποτυχία εγγραφής');
+        }
+        return data;
+    },
+    
     logout: () => {
         localStorage.removeItem("token");
     },
