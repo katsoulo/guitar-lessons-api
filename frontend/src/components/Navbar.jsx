@@ -19,7 +19,7 @@ export default function NavBar() {
             </Link>
 
             {/*Naavigation Links*/}
-            <div className="flex items-cenetr gap-6">
+            <div className="flex items-center gap-6">
                 {isAuthenticated ? (
                     <>
                     <Link to = "/" className = "text-slate-300 hover:text-amber-400 transition duration-200">
@@ -27,6 +27,9 @@ export default function NavBar() {
                     </Link>
                     <Link to ="/lessons" className= "text-slate-300 hover:text-amber-400 transition">
                         Mαθήματα
+                    </Link>
+                    <Link to = "/my-lessons" className= "hover:text-amber-400 transition">
+                        Τα Μαθήματά μου
                     </Link>
                     <button
                         onClick= {handleLogout}
@@ -37,7 +40,7 @@ export default function NavBar() {
                         </>
                 ) : (
                     <Link to = "/login"
-                        className = "bg-smber-500 hover:bg-amber-600 text-slate-950 px-4 py-1.5 rounded-lg font-bold transition duration-200">
+                        className = "bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-1.5 rounded-lg font-bold transition duration-200">
                            Σύνδεση 
                     </Link>
                 )}

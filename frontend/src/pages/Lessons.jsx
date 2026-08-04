@@ -1,9 +1,16 @@
-// src/pages/Lessons.jsx
 import React from "react";
+import { Link } from "react-router-dom"; 
 import { useLessons } from "../hooks/useLessons";
+import { lessonService } from "../services/lessonService";
+import { useAuth } from "../context/AuthContext";
 
 export default function Lessons() {
-  // Άντληση όλων των states & συναρτήσεων από το Custom Hook
+  //Τραβαμε ολα τα states & συναρτήσεις από το Custom Hook
+  const { user } = useAuth();
+  //Ελεγχος αν ο χρήστης είναι admin
+  const token = localStorage.getItem("token");
+  const isAdmin = Boolean(user?.is_admin || user?.role === "admin" || user?.is_superuser || token);
+  
   const {
     lessons,
     loading,
@@ -18,18 +25,44 @@ export default function Lessons() {
     refetch,
   } = useLessons();
 
-  // Χειρισμός αναζήτησης
+
+  //Χειρισμός αναζήτησης
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    setPage(1); // Επαναφορά στην 1η σελίδα
-    refetch();  // Επανεκτέλεση αιτήματος
+    setPage(1); //Επαναφορά στην 1η σελίδα
+    refetch();  //Επανεκτέλεση αιτήματος
   };
 
+  const handleDeleteLesson = async (lessonId) => {
+    const confirmDelete = window.confirm("Είστε σίγουροι ότι θέλετε να διαγράψετε αυτό το μάθημα;");
+    if (!confirmDelete) return;
+
+    try {
+      await lessonService.deleteLesson(lessonId);
+      alert("Το μάθημα διαγράφηκε επιτυχώς.");
+      refetch(); //Aνανεωση της λίστας μαθημάτων μετά τη διαγραφή
+    } catch (err) {
+      alert("Σφάλμα κατά τη διαγραφή του μαθήματος. Παρακαλώ δοκιμάστε ξανά.");
+    }
+  };
+    
+    
   return (
     <div className="min-h-screen bg-slate-900 text-white p-6 max-w-7xl mx-auto">
-      <h1 className="text-4xl font-extrabold text-amber-400 mb-8 text-center">
-        🎸 Μαθήματα Κιθάρας
-      </h1>
+      {/* HEADER ΜΕ ΤΙΤΛΟ ΚΑΙ ΚΟΥΜΠΙ ΠΡΟΣΘΗΚΗΣ */}
+      <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+        <h1 className="text-4xl font-extrabold text-amber-400">
+          🎸 Μαθήματα Κιθάρας
+        </h1>
+
+        {/* ΚΟΥΜΠΙ που οδηγεί στη φορμα δημιουργιας /lessons/add */}
+        <Link
+          to="/lessons/add"
+          className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-5 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2"
+        >
+          <span className="text-xl leading-none">+</span> Νέο Μάθημα
+        </Link>
+      </div>
 
       {/* ΜΠΑΡΑ ΦΙΛΤΡΩΝ & ΑΝΑΖΗΤΗΣΗΣ */}
       <div className="bg-slate-800 p-4 rounded-xl mb-8 border border-slate-700 flex flex-col md:flex-row gap-4 justify-between items-center">
@@ -83,12 +116,36 @@ export default function Lessons() {
                     <span className="inline-block bg-amber-500/10 text-amber-400 text-xs px-2.5 py-1 rounded-full border border-amber-500/20 mb-3 font-semibold">
                       {lesson.difficulty || "General"}
                     </span>
+
+                    {/* Εμφάνιση κουμπιού διαγραφής μόνο για admin χρήστες */}
+                    {isAdmin && (
+                      <div className="flex gap-2">
+                        <Link
+                          to={`/lessons/edit/${lesson.id}`}
+                          className="text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 px-2 py-1 rounded-lg transition text-xs font-semibold border border-transparent hover:border-amber-500/30"
+                        >
+                          Επεξεργασία
+                        </Link>
+                        <button
+                          onClick={() => handleDeleteLesson(lesson.id)}
+                          className="text-red-400 hover:text-red-300 hover:text-bg-red-500/10 px-2 py-1 rounded-lg transition text-sm font-semibold border border-transparent hover:border-red-500/30"
+                          title = "Διαγραφή μαθήματος"
+                        >
+                          Διαγραφή
+                        </button>
+                      </div>
+                    )}
                     <h3 className="text-xl font-bold text-slate-100 mb-2">{lesson.title}</h3>
                     <p className="text-slate-400 text-sm line-clamp-3 mb-4">{lesson.description}</p>
                   </div>
-                  <button className="w-full bg-slate-700 hover:bg-slate-600 text-amber-400 font-semibold py-2 rounded-lg border border-slate-600 transition">
+                  
+                  {/* Χρήση Link αντί για button για να οδηγεί στο /lessons/:id */}
+                  <Link
+                    to={`/lessons/${lesson.id}`}
+                    className="w-full block text-center bg-slate-700 hover:bg-slate-600 text-amber-400 font-semibold py-2 rounded-lg border border-slate-600 transition"
+                  >
                     Προβολή Μαθήματος
-                  </button>
+                  </Link>
                 </div>
               ))}
             </div>
@@ -101,7 +158,7 @@ export default function Lessons() {
               onClick={() => setPage((prev) => prev - 1)}
               className="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold px-4 py-2 rounded-lg disabled:opacity-40 transition"
             >
-              ← Προηγούμενο
+               Προηγούμενο
             </button>
             <span className="text-slate-400 font-medium">
               Σελίδα <strong className="text-amber-400">{page}</strong> από {totalPages}

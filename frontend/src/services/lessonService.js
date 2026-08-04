@@ -1,20 +1,41 @@
-import { apiFetch } from './api';
+import { apiFetch } from "./api";
 
 export const lessonService = {
-    //Aνάκτηση μαθημάτων με δυνατότητα Αναζητησης, ΦΙλτων και Σελιδοποίησης
-    getLessons: async ({ page = 1, limit = 6,search = "", difficulty = "" }) => {
-        //Δημιουργια των URL query parameters
-        const params = new URLSearchParams ({ page, limit});
+  // Ανάκτηση μαθημάτων με δυνατότητα Αναζήτησης, Φίλτρων και Σελιδοποίησης
+  getLessons: async ({ page = 1, limit = 6, search = "", difficulty = "" } = {}) => {
+    const params = new URLSearchParams({ page, limit });
 
-        if (search) params.append ("search", search);
-        if (difficulty) params.append("difficulty", difficulty);
+    if (search) params.append("search", search);
+    if (difficulty) params.append("difficulty", difficulty);
 
-        //κληση μεσω κεντρικολυ apiFetch
-        return apiFetch (`/lessons/?${params.toString()}`);
-    },
+    return apiFetch(`/lessons/?${params.toString()}`);
+  },
 
-    //Ανακτηση μαθήματος μεσω id
-    getLessonsById: async (id) => {
-        return apiFetch(`/lessons/${id}`);
-    },
+  // Ανάκτηση μαθήματος μέσω ID
+  getLessonById: async (id) => {
+    return apiFetch(`/lessons/${id}`);
+  },
+
+  // Δημιουργία νέου μαθήματος 
+  createLesson: async (lessonData) => {
+    return apiFetch("/lessons/", {
+      method: "POST",
+      body: JSON.stringify(lessonData),
+    });
+  },
+
+ //Διαγραφή μαθήματος μέσω ID 
+  deleteLesson: async (id) => {
+    return apiFetch(`/lessons/${id}`, {
+      method: "DELETE",
+    });
+  },
+
+  //Ενημέρωση μαθήματος μέσω ID
+  updateLesson: async (id, lessonData) => {
+    return apiFetch(`/lessons/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(lessonData),
+    });
+  },
 };
