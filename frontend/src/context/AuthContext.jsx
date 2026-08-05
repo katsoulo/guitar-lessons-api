@@ -6,17 +6,25 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children}) {
     //Αρχικοποίηση του token,αν υπαρχει αποθηκευμενο, απο το localStorage
     const [token, setToken] = useState(() => localStorage.getItem('token') || null);
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState(() => {
+        const savedUser = localStorage.getItem('user');
+        return savedUser ? JSON.parse(savedUser) : null;
+    })
 
     //Συναρτηση για το login
-    const login = (newToken) => {
+    const login = (newToken, userData) => {
         localStorage.setItem('token', newToken);
+        if (userData) {
+            localStorage.setItem('user', JSON.stringify(userData));
+            setUser(userData);
+        }
         setToken(newToken);
     };
 
     //Συναρτηση για το Logout
     const logout = () => {
         localStorage.removeItem('token');
+        localStorage.removeItem('user');
         setToken(null);
         setUser(null);
     };
@@ -24,8 +32,11 @@ export function AuthProvider({ children}) {
     //Ελεγχουμε αν ειναι αυθετικοποιημένος
     const isAuthenticated = !!token;
 
+    //Ελεγχουμε αν ο χρηστης ειναι admin
+    const isAdmin = Boolean(user?.is_admin || user?.role === "admin" || user?.is_superuser);
+
     return (
-        <AuthContext.Provider value = {{token, user, login, logout, isAuthenticated}}>
+        <AuthContext.Provider value = {{token, user, isAdmin, login, logout, isAuthenticated}}>
             {children}
         </AuthContext.Provider>
     );

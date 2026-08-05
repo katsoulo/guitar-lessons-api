@@ -30,3 +30,18 @@ def enroll_student(db: Session, user_id: int, lesson_id: int) -> models.Enrollme
 def get_my_enrollements(db: Session, user_id: int) -> List[models.Enrollment]:
     #Επιστρέφει ολα τα μαθήματα που είναι γραμμένος ο χρηστης
     return db.query( models.Enrollment).filter(models.Enrollment.user_id == user_id).all()
+
+def unenroll_student(db: Session, user_id: int, lesson_id: int):
+    enrollment = db.query(models.Enrollment).filter( 
+        models.Enrollment.user_id == user_id, 
+        models.Enrollment.lesson_id == lesson_id).first()
+
+    if not enrollment: 
+        raise HTTPException(
+            status_code = status.HTTP_404_NOT_FOUND, 
+            detail = "Δεν βρέθηκε εγγραφή για το συγκεκριμένο μάθημα."
+        )
+
+    db.delete(enrollment)
+    db.commit()
+    return None
